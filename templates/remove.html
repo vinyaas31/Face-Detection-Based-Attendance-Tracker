@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>🗑 Remove Student</h1>
+  <p>Search by roll number and permanently delete a student</p>
+</div>
+
+<div class="card">
+  <div class="card-title"><span class="icon-tag">🔍</span> Search Student</div>
+  <form method="POST" action="/search_rollno" class="form-row">
+    <div class="form-group" style="margin:0; flex:1; min-width:180px;">
+      <label>Roll Number</label>
+      <input type="text" name="rollno" placeholder="e.g. 101" required value="{{ roll_no }}"/>
+    </div>
+    <button type="submit" class="btn btn-secondary" style="height:40px;">Search</button>
+  </form>
+</div>
+
+{% if no_data %}
+  <div class="card">
+    <div class="empty">
+      <div class="e-icon">🔍</div>
+      <p style="color:var(--red);">No student found with that roll number.</p>
+    </div>
+  </div>
+
+{% elif name %}
+  <div class="card">
+    <div class="card-title"><span class="icon-tag">👤</span> Student Found</div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+      <div class="stat-chip" style="min-width:140px;">
+        <span class="sc-val" style="font-size:1.1rem; color:var(--text);">{{ name }}</span>
+        <span class="sc-label">Name</span>
+      </div>
+      <div class="stat-chip" style="min-width:120px;">
+        <span class="sc-val" style="font-size:1.1rem;">{{ roll_no }}</span>
+        <span class="sc-label">Roll Number</span>
+      </div>
+    </div>
+
+    <div style="background:rgba(251,191,36,0.06); border:1px solid rgba(251,191,36,0.2); border-radius:10px; padding:14px 16px; margin-bottom:20px; font-size:0.875rem; color:#fde68a;">
+      ⚠ This will permanently delete the student, their face data, and all attendance records. This cannot be undone.
+    </div>
+
+    <form method="POST" action="/delete_student" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <input type="hidden" name="roll_no" value="{{ roll_no }}"/>
+      <input type="hidden" name="sname"   value="{{ name }}"/>
+      <button type="submit" class="btn btn-danger"
+              onclick="return confirm('Delete {{ name }} permanently? This cannot be undone.')">
+        🗑 Delete {{ name }}
+      </button>
+      <a href="{{ url_for('search_rollno') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+{% endif %}
+
+{% endblock %}

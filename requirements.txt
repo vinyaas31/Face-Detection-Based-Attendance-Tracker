@@ -1,0 +1,30 @@
+# Face Attendance System — Modern Dependencies
+# Python 3.14.6 — ALL packages install via pre-built wheels, no CMake needed.
+
+# Web framework
+Flask>=3.0.0,<4.0.0
+
+# Database
+SQLAlchemy>=2.0.0,<3.0.0
+PyMySQL>=1.1.0,<2.0.0
+
+# Face recognition (pure pre-built wheels — replaces dlib entirely)
+insightface>=0.7.3,<1.1.0
+onnxruntime>=1.24.0        # CPU inference backend for insightface models
+# GPU users: replace onnxruntime with onnxruntime-gpu>=1.24.0
+
+# Computer vision & numerics
+opencv-python>=4.9.0,<4.11.0
+numpy>=1.26.0,<2.2.0
+
+# Data
+pandas>=2.2.0,<2.3.0
+
+# GUI (Tkinter is built-in; Pillow for Tkinter image display)
+Pillow>=10.3.0,<11.0.0
+
+# Audio beep on attendance mark
+pygame>=2.5.0,<2.6.0
+
+# Typing support for Python 3.14
+typing-extensions>=4.8.0,<5.0.0

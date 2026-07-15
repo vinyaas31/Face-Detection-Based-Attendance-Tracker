@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="welcome-strip">
+  <div>
+    <div class="wname">Welcome, <span>{{ session['username'] }}</span></div>
+    <div class="wrole">🎓 Student</div>
+  </div>
+  <div id="live-clock" style="font-family:'Space Grotesk',sans-serif; text-align:right;">
+    <div id="clock-time" style="color:var(--cyan); font-weight:700; font-size:1.2rem;"></div>
+    <div id="clock-date" style="font-size:0.78rem; color:var(--muted); margin-top:2px;"></div>
+  </div>
+</div>
+
+<div class="action-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px,1fr));">
+
+  <a href="{{ url_for('takeattendance') }}" class="action-card primary-action">
+    <span class="ac-icon">📷</span>
+    <div class="ac-label">Mark Attendance</div>
+    <div class="ac-desc">Open webcam to mark yourself present</div>
+  </a>
+
+  <a href="{{ url_for('attendance_view') }}" class="action-card">
+    <span class="ac-icon">📋</span>
+    <div class="ac-label">My Attendance</div>
+    <div class="ac-desc">View your attendance by date</div>
+  </a>
+
+</div>
+
+<script>
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock-time').textContent =
+      now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    document.getElementById('clock-date').textContent =
+      now.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long'});
+  }
+  updateClock(); setInterval(updateClock, 1000);
+</script>
+
+{% endblock %}

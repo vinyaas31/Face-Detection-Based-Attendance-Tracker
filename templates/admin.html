@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="welcome-strip">
+  <div>
+    <div class="wname">Welcome back, <span>{{ session['username'] }}</span></div>
+    <div class="wrole">⚡ Administrator</div>
+  </div>
+  <div id="live-clock" style="font-family:'Space Grotesk',sans-serif; font-size:1.1rem; color:var(--muted2); text-align:right;">
+    <div id="clock-time" style="color:var(--cyan); font-weight:700; font-size:1.3rem;"></div>
+    <div id="clock-date" style="font-size:0.8rem; margin-top:2px;"></div>
+  </div>
+</div>
+
+<!-- Quick stats -->
+<div class="stat-row" id="stats-row">
+  <div class="stat-chip">
+    <span class="sc-val" id="stat-present">—</span>
+    <span class="sc-label">Present Today</span>
+  </div>
+  <div class="stat-chip">
+    <span class="sc-val" id="stat-absent" style="color:var(--red);">—</span>
+    <span class="sc-label">Absent Today</span>
+  </div>
+  <div class="stat-chip">
+    <span class="sc-val" id="stat-total" style="color:var(--violet);">—</span>
+    <span class="sc-label">Total Students</span>
+  </div>
+</div>
+
+<!-- Action grid -->
+<div class="action-grid">
+
+  <a href="{{ url_for('takeattendance') }}" class="action-card primary-action">
+    <span class="ac-icon">📷</span>
+    <div class="ac-label">Take Attendance</div>
+    <div class="ac-desc">Open webcam — recognise & mark</div>
+  </a>
+
+  <a href="{{ url_for('add_student') }}" class="action-card">
+    <span class="ac-icon">➕</span>
+    <div class="ac-label">Add Student</div>
+    <div class="ac-desc">Register face &amp; details</div>
+  </a>
+
+  <a href="{{ url_for('search_rollno') }}" class="action-card">
+    <span class="ac-icon">🗑</span>
+    <div class="ac-label">Remove Student</div>
+    <div class="ac-desc">Search by roll number</div>
+  </a>
+
+  <a href="{{ url_for('attendance_view') }}" class="action-card">
+    <span class="ac-icon">📋</span>
+    <div class="ac-label">View Attendance</div>
+    <div class="ac-desc">Browse records by date</div>
+  </a>
+
+  <a href="{{ url_for('view_classes') }}" class="action-card">
+    <span class="ac-icon">🏫</span>
+    <div class="ac-label">Classes</div>
+    <div class="ac-desc">Students grouped by class</div>
+  </a>
+
+</div>
+
+<!-- Today's present list -->
+<div class="card" style="margin-top:24px;">
+  <div class="card-title"><span class="icon-tag">📋</span> Present Today</div>
+  <div id="today-list">
+    <div class="empty"><div class="e-icon">👁</div><p>Loading today's attendance…</p></div>
+  </div>
+</div>
+
+<script>
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock-time').textContent =
+      now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    document.getElementById('clock-date').textContent =
+      now.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  // Fetch stats
+  fetch('/get_attendance_data').then(r => r.json()).then(d => {
+    document.getElementById('stat-present').textContent = d.overall.present;
+    document.getElementById('stat-absent').textContent  = d.overall.absent;
+    const total = d.overall.present + d.overall.absent;
+    document.getElementById('stat-total').textContent   = total;
+  }).catch(() => {});
+
+  // Fetch today's names
+  fetch('/get_today_attendance_data').then(r => r.json()).then(d => {
+    const names = d.students.names;
+    const rolls = d.students.roll_no;
+    const el = document.getElementById('today-list');
+    if (!names || names.length === 0) {
+      el.innerHTML = '<div class="empty"><div class="e-icon">📭</div><p>No one marked present yet today.</p></div>';
+      return;
+    }
+    let html = '<div style="display:flex;flex-wrap:wrap;gap:8px;">';
+    names.forEach((name, i) => {
+      html += `<div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);border-radius:8px;padding:7px 14px;font-size:0.85rem;">
+        <span style="color:var(--green);font-weight:600;">${name}</span>
+        <span style="color:var(--muted);margin-left:6px;font-size:0.75rem;">#${rolls[i]}</span>
+      </div>`;
+    });
+    html += '</div>';
+    el.innerHTML = html;
+  }).catch(() => {
+    document.getElementById('today-list').innerHTML =
+      '<div class="empty"><p style="color:var(--muted)">Could not load today\'s data.</p></div>';
+  });
+</script>
+
+{% endblock %}

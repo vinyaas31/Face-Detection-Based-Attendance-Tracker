@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>📋 Attendance Records</h1>
+  <p>View who was present on any given day</p>
+</div>
+
+<div class="card">
+  <form method="POST" action="/attendance" class="form-row">
+    <div class="form-group" style="margin:0; flex:1; min-width:180px;">
+      <label>Select Date</label>
+      <input type="date" name="selected_date"
+             value="{{ selected_date }}"
+             max="{{ today }}" required/>
+    </div>
+    <button type="submit" class="btn btn-primary" style="margin-bottom:0; height:40px;">View Records</button>
+    <a href="{{ url_for('attendance_view') }}" class="btn btn-secondary" style="height:40px;">Today</a>
+  </form>
+</div>
+
+{% if no_data %}
+  <div class="card">
+    <div class="empty">
+      <div class="e-icon">📭</div>
+      <p>No records found for <strong style="color:var(--text);">{{ selected_date }}</strong>.</p>
+    </div>
+  </div>
+
+{% elif attendance_data %}
+  <div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+      <div class="card-title" style="margin:0;">
+        <span class="icon-tag">📅</span>
+        {{ selected_date }}
+      </div>
+      <div style="display:flex; gap:10px;">
+        <span class="badge badge-present">{{ attendance_data|length }} Present</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in attendance_data %}
+          <tr>
+            <td style="color:var(--muted); font-size:0.8rem;">{{ loop.index }}</td>
+            <td style="font-weight:600; color:var(--cyan); font-family:'Space Grotesk',sans-serif;">{{ row[0] }}</td>
+            <td style="font-weight:500;">{{ row[1] }}</td>
+            <td style="color:var(--muted2); font-size:0.85rem; font-variant-numeric:tabular-nums;">{{ row[2] }}</td>
+            <td><span class="badge badge-present">Present</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

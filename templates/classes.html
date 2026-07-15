@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>🏫 Classes</h1>
+  <p>All registered classes and their student counts</p>
+</div>
+
+<div class="card">
+  {% if class_summaries %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Class</th>
+            <th>Students</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in class_summaries %}
+          <tr>
+            <td style="color:var(--muted); font-size:0.8rem;">{{ loop.index }}</td>
+            <td>
+              <span style="font-weight:600; font-family:'Space Grotesk',sans-serif; color:var(--text);">{{ row['class'] }}</span>
+            </td>
+            <td>
+              <span style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.2); color:var(--cyan); padding:3px 11px; border-radius:20px; font-size:0.8rem; font-weight:600;">
+                {{ row['total_students'] }} students
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-secondary btn-sm"
+                onclick="loadClass('{{ row['class'] }}', this)">
+                View Details
+              </button>
+            </td>
+          </tr>
+          <!-- Expandable row -->
+          <tr id="detail-{{ row['class'] }}" style="display:none;">
+            <td colspan="4" style="padding:0;">
+              <div style="background:rgba(56,189,248,0.03); border-top:1px solid var(--border); padding:16px 20px;">
+                <div id="detail-content-{{ row['class'] }}" style="color:var(--muted);">Loading…</div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="e-icon">🏫</div>
+      <p>No classes found. Add students first.</p>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+function loadClass(cls, btn) {
+  const detailRow = document.getElementById('detail-' + cls);
+  const contentDiv = document.getElementById('detail-content-' + cls);
+
+  if (detailRow.style.display !== 'none') {
+    detailRow.style.display = 'none';
+    btn.textContent = 'View Details';
+    return;
+  }
+
+  detailRow.style.display = 'table-row';
+  btn.textContent = 'Hide';
+  contentDiv.innerHTML = '<span style="color:var(--muted);">Loading…</span>';
+
+  fetch('/class/' + encodeURIComponent(cls))
+    .then(r => r.json())
+    .then(students => {
+      if (!students.length) {
+        contentDiv.innerHTML = '<span style="color:var(--muted);">No students found.</span>';
+        return;
+      }
+      let html = '<div style="display:flex;flex-wrap:wrap;gap:8px;">';
+      students.forEach(s => {
+        const pct = parseFloat(s.attendance).toFixed(1);
+        const color = pct >= 75 ? 'var(--green)' : pct >= 50 ? 'var(--amber)' : 'var(--red)';
+        html += `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:8px 14px;min-width:160px;">
+          <div style="font-weight:600;font-size:0.875rem;">${s.name}</div>
+          <div style="color:var(--muted);font-size:0.75rem;margin-top:2px;">#${s.roll_no}</div>
+          <div style="color:${color};font-size:0.8rem;margin-top:4px;font-weight:600;">${pct}% attendance</div>
+        </div>`;
+      });
+      html += '</div>';
+      contentDiv.innerHTML = html;
+    })
+    .catch(() => { contentDiv.innerHTML = '<span style="color:var(--red);">Failed to load.</span>'; });
+}
+</script>
+
+{% endblock %}

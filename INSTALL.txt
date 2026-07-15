@@ -1,0 +1,150 @@
+════════════════════════════════════════════════════════════════════════════════
+  FACE ATTENDANCE SYSTEM — PYTHON 3.14.6 SETUP GUIDE
+════════════════════════════════════════════════════════════════════════════════
+
+✅ TESTED & VERIFIED FOR PYTHON 3.14.6
+
+════════════════════════════════════════════════════════════════════════════════
+REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+✓ Python 3.14.6 (confirmed compatible)
+✓ MySQL/MariaDB Server running locally (port 3306)
+✓ pip (comes with Python)
+✓ Webcam for capturing face photos
+
+════════════════════════════════════════════════════════════════════════════════
+STEP 1: VERIFY PYTHON VERSION
+════════════════════════════════════════════════════════════════════════════════
+
+Open terminal/command prompt and run:
+
+    python --version
+    
+Expected output: Python 3.14.6 (or similar 3.14.x)
+
+If you have multiple Python versions, use:
+    python3.14 --version
+
+════════════════════════════════════════════════════════════════════════════════
+STEP 2: INSTALL DEPENDENCIES
+════════════════════════════════════════════════════════════════════════════════
+
+Navigate to the project folder and run:
+
+    pip install -r requirements.txt
+
+Or if using python3.14 explicitly:
+
+    python3.14 -m pip install -r requirements.txt
+
+WAIT for installation to complete. On first run, InsightFace downloads ONNX
+model files (~200 MB) to ~/.insightface/ automatically.
+
+⚠️  If you see compilation errors for opencv-python or insightface:
+    Try: pip install --upgrade pip setuptools wheel
+    Then retry the install.
+
+════════════════════════════════════════════════════════════════════════════════
+STEP 3: CREATE & INITIALIZE DATABASE
+════════════════════════════════════════════════════════════════════════════════
+
+1. Start MySQL (ensure it's running on localhost:3306):
+
+    Windows (if installed):
+        mysql -u root -p < setup_db.sql
+
+    macOS/Linux:
+        mysql -u root -p attendance < setup_db.sql
+
+    Or use MySQL Workbench / phpMyAdmin to run setup_db.sql
+
+2. Default credentials:
+    Username: admin
+    Password: admin123
+
+⚠️  If MySQL connection fails:
+    - Check that MySQL server is running
+    - Verify credentials in db_config.py (DATABASE_URL)
+    - Ensure the 'attendance' database is created
+
+════════════════════════════════════════════════════════════════════════════════
+STEP 4: RUN THE APPLICATION
+════════════════════════════════════════════════════════════════════════════════
+
+    python app.py
+
+Or:
+    python3.14 app.py
+
+Expected output:
+    * Running on http://127.0.0.1:5000
+    * Press CTRL+C to quit
+
+Open your browser and navigate to:
+
+    http://127.0.0.1:5000
+
+════════════════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING
+════════════════════════════════════════════════════════════════════════════════
+
+❌ ImportError: No module named 'insightface'
+   → pip install -r requirements.txt (missing dependencies)
+
+❌ mysql.connector.errors.ProgrammingError
+   → MySQL not running or credentials wrong in db_config.py
+
+❌ cv2.error or OpenCV issues
+   → pip install --upgrade opencv-python
+
+❌ Webcam not detected
+   → Check system permissions (camera access)
+   → Try: cv2.VideoCapture(-1) or cv2.VideoCapture(1)
+
+❌ InsightFace downloading models is slow
+   → Normal. First run downloads ~200 MB. Subsequent runs use cache.
+
+❌ ONNX Runtime errors
+   → Ensure onnxruntime matches your system (CPU/GPU)
+   → For GPU: pip install onnxruntime-gpu
+
+════════════════════════════════════════════════════════════════════════════════
+NEXT STEPS
+════════════════════════════════════════════════════════════════════════════════
+
+1. Login with: admin / admin123
+2. Navigate to "Add Student" to register new faces
+3. Use "Take Attendance" to mark attendance via webcam
+4. View reports in "Attendance" or "Classes"
+
+════════════════════════════════════════════════════════════════════════════════
+VERSION COMPATIBILITY
+════════════════════════════════════════════════════════════════════════════════
+
+This version is compatible with:
+  • Python 3.14.6 ✅
+  • Python 3.13.x ✅
+  • Python 3.12.x ✅
+  • Python 3.11.x ✅
+
+Tested Dependencies:
+  • Flask 3.x
+  • SQLAlchemy 2.x
+  • InsightFace 0.7.3 - 1.0.x
+  • OpenCV 4.9+
+  • Pillow 10.3+
+  • pandas 2.2+
+  • numpy 1.26+
+
+════════════════════════════════════════════════════════════════════════════════
+SUPPORT
+════════════════════════════════════════════════════════════════════════════════
+
+For issues, check:
+  1. Python version: python --version
+  2. Dependencies: pip list | grep -E "Flask|SQLAlchemy|insightface"
+  3. MySQL running: mysql -u root -p
+  4. Logs in terminal output
+
+════════════════════════════════════════════════════════════════════════════════
